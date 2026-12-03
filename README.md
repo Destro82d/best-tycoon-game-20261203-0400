@@ -1,7 +1,8 @@
-![](https://make.fun/badge/best-tycoon-game-20261203-0400.svg)
-![](https://make.fun/badge/best-tycoon-game-20261203-0400/Destro82d/best-tycoon-game-20261203-0400/rank.svg)
-![](https://make.fun/badge/best-tycoon-game-20261203-0400/Destro82d/best-tycoon-game-20261203-0400/reward.svg)
-https://make.fun/competitions/best-tycoon-game-20261203-0400 zg3mv6w3
+[![make.fun · best-tycoon-game-20261203-0400](https://make.fun/badge/best-tycoon-game-20261203-0400.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![rank](https://make.fun/badge/best-tycoon-game-20261203-0400/Destro82d/best-tycoon-game-20261203-0400/rank.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+[![reward](https://make.fun/badge/best-tycoon-game-20261203-0400/Destro82d/best-tycoon-game-20261203-0400/reward.svg)](https://make.fun/bounty/best-tycoon-game-20261203-0400?utm_source=github&utm_medium=readme&utm_campaign=best-tycoon-game-20261203-0400)
+
+Entry for the [best-tycoon-game bounty on make.fun](https://make.fun/bounty/best-tycoon-game-20261203-0400). Referral: zg3mv6w3
 
 # Golden Mile Tycoon
 
