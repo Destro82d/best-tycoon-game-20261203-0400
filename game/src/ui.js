@@ -147,10 +147,10 @@ export function renderProfit(state) {
   }).join('');
   const worth = netWorth(state);
   v.innerHTML = `<h2>📈 Profit — Day ${state.day}</h2>
-    <canvas id="chart" width="730" height="190" style="background:#1d344f;border-radius:8px"></canvas>
+    <canvas id="chart" width="730" height="156" style="background:#1d344f;border-radius:8px"></canvas>
     <table><tr><th>Building</th><th>Sales today</th><th>Earned all-time</th><th>Upkeep/day</th><th>Profit so far</th></tr>${rows || '<tr><td colspan="5">No buildings yet</td></tr>'}</table>
     <table><tr><th>Day</th><th>Income</th><th>Costs</th><th>Net</th><th>Served</th><th>Net worth</th></tr>
-    ${hist.slice(-8).map(h => `<tr><td>Day ${h.day}</td><td>${fmt(h.income)}</td><td>${fmt(h.costs)}</td><td class="${h.net >= 0 ? 'pos' : 'negv'}">${fmt(h.net)}</td><td>${h.served}</td><td>${fmt(h.worth)}</td></tr>`).join('') || '<tr><td colspan="6">First day still running…</td></tr>'}</table>
+    ${hist.slice(-7).map(h => `<tr><td>Day ${h.day}</td><td>${fmt(h.income)}</td><td>${fmt(h.costs)}</td><td class="${h.net >= 0 ? 'pos' : 'negv'}">${fmt(h.net)}</td><td>${h.served}</td><td>${fmt(h.worth)}</td></tr>`).join('') || '<tr><td colspan="6">First day still running…</td></tr>'}</table>
     <div class="goals">${GOALS.map(g => `<div class="goal ${worth >= g.worth ? 'done' : ''}"><b>${worth >= g.worth ? '✓ ' : ''}${fmt(g.worth)}</b>${g.title}</div>`).join('')}</div>`;
   drawChart($('chart'), hist);
 }
@@ -165,11 +165,23 @@ function drawChart(cv, hist) {
   if (hist.length < 2) { ctx.fillText('Play a full day to see the curve grow.', 60, 60); return; }
   const vals = hist.map(h => h.worth), max = Math.max(...vals) * 1.06, min = Math.min(...vals) * 0.9;
   const X = i => 48 + i * (W - 70) / (hist.length - 1), Y = v => H - 30 - (v - min) / (max - min) * (H - 60);
+  // $50,000 Mogul goal line: the milestone the curve is judged against
+  if (50000 > min && 50000 < max) {
+    ctx.strokeStyle = '#8df09a'; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
+    ctx.moveTo(48, Y(50000)); ctx.lineTo(W - 14, Y(50000)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#8df09a'; ctx.font = '10px Verdana'; ctx.fillText('$50,000 Mogul goal', 52, Y(50000) - 4);
+  }
   ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2.5; ctx.beginPath();
   hist.forEach((h, i) => i ? ctx.lineTo(X(i), Y(h.worth)) : ctx.moveTo(X(i), Y(h.worth)));
   ctx.stroke();
   ctx.fillStyle = '#ffd76a';
   hist.forEach((h, i) => { ctx.beginPath(); ctx.arc(X(i), Y(h.worth), 3, 0, 7); ctx.fill(); });
+  // label the curve's low point so the dip-and-recovery story reads at a glance
+  const loI = vals.indexOf(Math.min(...vals));
+  if (loI > 0 && loI < vals.length - 1) {
+    ctx.fillStyle = '#ff8f8f'; ctx.beginPath(); ctx.arc(X(loI), Y(vals[loI]), 4, 0, 7); ctx.fill();
+    ctx.font = 'bold 11px Verdana'; ctx.fillText('low ' + fmt(vals[loI]), X(loI) - 24, Y(vals[loI]) + 18);
+  }
   ctx.fillStyle = '#dcebfb'; ctx.font = 'bold 12px Verdana';
   ctx.fillText(fmt(vals[vals.length - 1]), X(hist.length - 1) - 30, Y(vals[vals.length - 1]) - 10);
   ctx.fillStyle = '#9db8d4'; ctx.font = '10px Verdana';
