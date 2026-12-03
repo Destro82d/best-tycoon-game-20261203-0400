@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Golden Mile Tycoon</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #14202e; font-family: "Segoe UI", Verdana, sans-serif; color: #f2ead8; overflow: hidden; }
+  #app { width: 1280px; height: 720px; margin: 0 auto; position: relative; background: #1b2c3f; }
+  /* ---------- top HUD strip ---------- */
+  #hud { height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 12px;
+         background: linear-gradient(#2c4a6b, #213a55); border-bottom: 3px solid #d9a441; }
+  #logo { font-size: 20px; font-weight: 800; color: #ffd76a; letter-spacing: .5px; white-space: nowrap; }
+  #logo small { display: block; font-size: 10px; color: #bcd3ea; font-weight: 600; letter-spacing: 2px; }
+  .stat { background: #16263a; border: 1px solid #3a5a7d; border-radius: 6px; padding: 3px 9px; min-width: 92px; }
+  .stat b { display: block; font-size: 16px; color: #fff; line-height: 1.05; }
+  .stat span { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #9db8d4; }
+  .stat.money b { color: #8df09a; } .stat.money.neg b { color: #ff8f8f; }
+  #goalbar { width: 178px; } #goalbar b { font-size: 14px; white-space: nowrap; }
+  #goalbar .track { height: 8px; background: #0e1a29; border-radius: 4px; margin-top: 3px; overflow: hidden; }
+  #goalbar .fill { height: 100%; background: linear-gradient(90deg,#d9a441,#ffd76a); width: 0%; }
+  .tabs { margin-left: auto; display: flex; gap: 6px; }
+  .tabs button, .speed button { background: #16263a; color: #dcebfb; border: 1px solid #3a5a7d; border-radius: 6px;
+    padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tabs button.on { background: #d9a441; color: #23180a; border-color: #ffd76a; }
+  .speed { display: flex; gap: 4px; } .speed button.on { background: #4f83b8; }
+  /* ---------- layout ---------- */
+  #main { display: flex; height: 636px; }
+  #palette { width: 204px; padding: 10px; background: #1a2d44; border-right: 2px solid #2c4a6b; }
+  #palette h3, #panel h3 { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #ffd76a; margin-bottom: 8px; }
+  .bcard { background: #223c5c; border: 2px solid #3a5a7d; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; cursor: pointer; }
+  .bcard.sel { border-color: #ffd76a; background: #2b4c74; }
+  .bcard.cant { opacity: .45; }
+  .bcard .nm { font-size: 14px; font-weight: 800; color: #fff; }
+  .bcard .nm i { float: right; font-style: normal; color: #8df09a; }
+  .bcard .dt { font-size: 11px; color: #bcd3ea; line-height: 1.45; }
+  .bcard .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #stage { flex: 1; position: relative; background: #87b06a; }
+  canvas#plot { display: block; width: 776px; height: 636px; }
+  #panel { width: 300px; padding: 10px; background: #1a2d44; border-left: 2px solid #2c4a6b; overflow-y: auto; }
+  .pbox { background: #223c5c; border: 1px solid #3a5a7d; border-radius: 8px; padding: 9px; margin-bottom: 10px; }
+  .pbox .row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 2px 0; color: #dcebfb; }
+  .pbox .row b { color: #fff; } .pos { color: #8df09a !important; } .negv { color: #ff8f8f !important; }
+  button.act { width: 100%; margin-top: 7px; padding: 8px; font-size: 13px; font-weight: 800; border-radius: 6px;
+    border: 1px solid #ffd76a; background: #d9a441; color: #23180a; cursor: pointer; }
+  button.act.alt { background: #2b4c74; color: #dcebfb; border-color: #3a5a7d; }
+  button.act:disabled { opacity: .4; cursor: default; }
+  input[type=range] { width: 100%; margin: 6px 0 2px; }
+  .staffrow { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px dashed #3a5a7d; }
+  .staffrow .who { flex: 1; } .staffrow button { padding: 3px 8px; font-size: 11px; font-weight: 700; border-radius: 5px;
+    border: 1px solid #3a5a7d; background: #16263a; color: #dcebfb; cursor: pointer; }
+  #ticker { height: 28px; background: #101e30; border-top: 2px solid #2c4a6b; display: flex; align-items: center;
+    padding: 0 12px; font-size: 12.5px; color: #ffd76a; gap: 18px; white-space: nowrap; overflow: hidden; }
+  #ticker .led { color: #bcd3ea; margin-left: auto; }
+  /* ---------- overlays ---------- */
+  .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,16,28,.72); z-index: 5; }
+  .overlay.show { display: flex; }
+  .card { background: linear-gradient(#2c4a6b,#1d344f); border: 3px solid #d9a441; border-radius: 14px; padding: 26px 34px; width: 620px; text-align: center; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .card h1 { font-size: 44px; color: #ffd76a; letter-spacing: 1px; text-shadow: 0 3px 0 #8a5f14; }
+  .card h2 { font-size: 24px; color: #ffd76a; margin-bottom: 10px; }
+  .card p { font-size: 14px; color: #dcebfb; line-height: 1.55; margin: 8px 0; }
+  .card table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0; }
+  .card td, .card th { padding: 4px 8px; border-bottom: 1px solid #3a5a7d; text-align: right; color: #dcebfb; }
+  .card td:first-child, .card th:first-child { text-align: left; }
+  .bigbtn { margin-top: 14px; padding: 12px 42px; font-size: 18px; font-weight: 800; border-radius: 9px;
+    border: 2px solid #ffd76a; background: #d9a441; color: #23180a; cursor: pointer; }
+  #profitView { position: absolute; inset: 0; background: #16263a; display: none; padding: 16px 20px; z-index: 4; }
+  #profitView.show { display: block; }
+  #profitView h2 { color: #ffd76a; font-size: 20px; margin-bottom: 8px; }
+  #profitView table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  #profitView td, #profitView th { padding: 5px 9px; border-bottom: 1px solid #2c4a6b; text-align: right; color: #dcebfb; }
+  #profitView td:first-child, #profitView th:first-child { text-align: left; }
+  .goals { display: flex; gap: 10px; margin-top: 12px; }
+  .goal { flex: 1; background: #223c5c; border: 1px solid #3a5a7d; border-radius: 8px; padding: 8px; font-size: 12px; color: #bcd3ea; }
+  .goal b { display: block; font-size: 15px; color: #fff; } .goal.done { border-color: #8df09a; }
+  .goal.done b { color: #8df09a; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div id="logo">GOLDEN MILE<small>TYCOON</small></div>
+    <div class="stat money" id="stMoney"><b>$3,000</b><span>Money</span></div>
+    <div class="stat" id="stDay"><b>Day 1 · 08:00</b><span>Day / Time</span></div>
+    <div class="stat" id="stCust"><b>0</b><span>Customers today</span></div>
+    <div class="stat" id="stSat"><b>—</b><span>Satisfaction</span></div>
+    <div class="stat" id="goalbar"><b id="goalTxt">$3,000 net worth</b><span id="goalNext">Goal: $10,000</span><div class="track"><div class="fill" id="goalFill"></div></div></div>
+    <div class="speed">
+      <button id="sp0" title="Pause (Space)">⏸</button><button id="sp1" class="on">1×</button><button id="sp3">3×</button>
+    </div>
+    <div class="tabs">
+      <button id="tabPlot" class="on">🏙 Plot</button><button id="tabStaff">🧑‍🤝‍🧑 Staff</button><button id="tabProfit">📈 Profit</button>
+    </div>
+  </div>
+  <div id="main">
+    <div id="palette"><h3>Build — pick, then click a plot</h3><div id="cards"></div>
+      <div class="pbox"><div class="row"><span>Keys 1–5 pick · Space pause · queues → hire staff</span></div></div>
+    </div>
+    <div id="stage"><canvas id="plot" width="776" height="636"></canvas>
+      <div id="profitView"></div>
+    </div>
+    <div id="panel"></div>
+  </div>
+  <div id="ticker"><span id="tickMsg">Welcome to the Golden Mile. Build your first stall!</span><span class="led" id="tickLed"></span></div>
+
+  <div class="overlay show" id="titleScr"><div class="card">
+    <h1>GOLDEN MILE TYCOON</h1>
+    <p>Turn an empty city plot into the richest mile in town. Build stalls, shops, cafés, arcades and a hotel. Set prices, hire staff, ride rush hours and rainy days — and grow your net worth to <b>$50,000</b>.</p>
+    <p>🎯 Goals: $10,000 Local Favorite · $25,000 City Landmark · $50,000 Golden Mile Mogul<br>
+    🖱 Click a building card, then a glowing plot · Keys 1–5 · Space pauses</p>
+    <button class="bigbtn" id="playBtn">▶ Open the Plaza</button>
+  </div></div>
+
+  <div class="overlay" id="dayEnd"><div class="card" id="dayEndCard"></div></div>
+  <div class="overlay" id="overScr"><div class="card" id="overCard"></div></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
